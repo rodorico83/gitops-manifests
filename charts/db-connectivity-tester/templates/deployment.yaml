@@ -99,7 +99,7 @@ spec:
       containers:
         - name: web-validator
           image: python:3.11-alpine
-          imagePullPolicy: ifNotPresent # Always (floating versions) # never
+          imagePullPolicy: IfNotPresent # Always (floating versions) # never
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: false # We mount empty volume otherwise python scprit will fail writing on /tmp
