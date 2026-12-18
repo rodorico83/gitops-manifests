@@ -36,7 +36,7 @@ storage:
   storageClassName: "gp3"
 
 s3Storage:
-  enabled: true
+  enabled: false
   bucketName: "dev-app-uploads-eu-south-2"
   region: "eu-south-2"
   mountPath: "/mnt/s3-storage"   # Si se monta como volumen
