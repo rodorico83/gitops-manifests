@@ -35,7 +35,7 @@ metadata:
     #nginx.ingress.kubernetes.io/rewrite-target: /$2
 
     nginx.ingress.kubernetes.io/auth-url: "http://oauth2-proxy.oauth2-proxy.svc.cluster.local:80/oauth2/auth" #"http://auth.aws.rj-engineering.com/oauth2/auth"
-    nginx.ingress.kubernetes.io/auth-signin: "http://oauth2-proxy.oauth2-proxy.svc.cluster.local:80/oauth2/start?rd=$escaped_request_uri" #"http://auth.aws.rj-engineering.com/oauth2/start?rd=$escaped_request_uri"
+    nginx.ingress.kubernetes.io/auth-signin:  "http://auth.aws.rj-engineering.com/oauth2/start?rd=$escaped_request_uri"
     nginx.ingress.kubernetes.io/auth-response-headers: "X-Auth-Request-User,X-Auth-Request-Email"
 spec:
   ingressClassName: {{ .Values.ingress.className  | quote }}
