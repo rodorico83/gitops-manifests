@@ -179,7 +179,7 @@ spec:
                           <p style='color:#7f8c8d;'>Endpoint: {db_host} | Puerto: {db_port} | User {db_user} </p>
                           <p style='color:#95a5a6; font-size:12px;'>Detalle: {str(e)}</p>
                       </div>
-                      """, 503
+                      """
 
               if __name__ == '__main__':
                   app.run(host='0.0.0.0', port=8080)
