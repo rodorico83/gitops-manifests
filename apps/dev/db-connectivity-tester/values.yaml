@@ -29,7 +29,7 @@ envFromSecrets:
 
 # Nombre o ARN del secreto en AWS Secrets Manager
 secretsManager:
-  objectName: "arn:aws:secretsmanager:eu-south-2:555968473487:secret:rds!db-4a1e9251-1a2e-4f4d-a196-36abd8473b0f-4NNXdk"
+  objectName: "arn:aws:secretsmanager:eu-south-2:555968473487:secret:rds!db-e82f0a54-1ac4-4105-b4a9-ee087b264bac-Q0K5Db"
 
 
 storage:
