@@ -27,7 +27,7 @@ metadata:
     #nginx.ingress.kubernetes.io/proxy-read-timeout: "120"
     #nginx.ingress.kubernetes.io/proxy-send-timeout: "120"
 
-    nginx.ingress.kubernetes.io/proxy-buffer-size: "24k"
+    nginx.ingress.kubernetes.io/proxy-buffer-size: "64k"
     nginx.ingress.kubernetes.io/proxy-buffers-number: "8"
 
     # path is a regexp and rewrite omiting the first param of url (see below corresponding example)
