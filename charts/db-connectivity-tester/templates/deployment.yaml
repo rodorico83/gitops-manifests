@@ -271,9 +271,9 @@ spec:
       volumes:
         - name: tmp-storage
           emptyDir: { }
-        #- name: pvc-data-volume
-        #  persistentVolumeClaim:
-        #    claimName: "{{ .Values.namespace }}-pvc"
+        - name: pvc-data-volume
+          persistentVolumeClaim:
+            claimName: "{{ .Values.namespace }}-pvc"
         #- name: secrets-store-inline
           #csi:
             #driver: "secrets-store.csi.k8s.io"
