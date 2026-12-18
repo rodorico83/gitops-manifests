@@ -62,7 +62,7 @@ spec:
       syncPolicy:
         automated:
           prune: true
-          selfHeal: true
+          selfHeal: true # Restore to Git state if drift
         retry:
           limit: 4 # Maneja caídas temporales de la API de Kubernetes durante el despliegue
           backoff:

@@ -13,11 +13,12 @@ spec:
   maxReplicas: {{ .Values.autoscaling.maxReplicas }}
   metrics:
   {{- if .Values.autoscaling.targetCPUUtilizationPercentage }}
+    # Other types: ContainerResource/Pod (require prometeus adapter to provide metrics)
     - type: Resource
       resource:
         name: cpu
         target:
-          type: Utilization
+          type: Utilization  # AverageValue: escalar según un valor absoluto medio por Pod (por ejemplo, 500m o 256Mi)
           averageUtilization: {{ .Values.autoscaling.targetCPUUtilizationPercentage }}
   {{- end }}
   {{- if .Values.autoscaling.targetMemoryUtilizationPercentage }}
@@ -41,10 +42,10 @@ spec:
 
     # Escalado agresivo
     scaleUp:
-      stabilizationWindowSeconds: 30 # Reacciona INMEDIATAMENTE al pico de tráfico (0 default)
+      stabilizationWindowSeconds: 5 # Reacciona INMEDIATAMENTE al pico de tráfico (0 default)
       policies:
         - type: Percent
-          value: 100 #200         # aumento un 100% el numero de replicas
+          value: 100 #200         # aumento un maximo de 100% el numero de replicas
           periodSeconds: 30       #  cada 15 segundos si es necesario.
         #- type: Pods
         #  value: 4           # O añade un mínimo de 4 Pods fijos si el porcentaje da menos.

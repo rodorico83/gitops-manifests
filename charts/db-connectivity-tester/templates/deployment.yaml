@@ -9,7 +9,7 @@ metadata:
     argocd.argoproj.io/sync-wave: "2" # <-- Se ejecuta despues del tenant-baseline
 spec:
   replicas: 1
-  revisionHistoryLimit: 2
+  #revisionHistoryLimit: 2 # Apllicable for RollOut
   selector:
     matchLabels:
       app: db-tester
@@ -27,8 +27,7 @@ spec:
 
     spec:
       serviceAccountName: {{ .Values.serviceAccount.name | quote }}
-
-
+      terminationGracePeriodSeconds: 30
       nodeSelector:
         karpenter.sh/nodepool: "low-cost-pool"
       topologySpreadConstraints:
@@ -38,16 +37,30 @@ spec:
           labelSelector:
             matchLabels:
               app: db-tester
-
       affinity:
         podAntiAffinity:
-          preferredDuringSchedulingIgnoredDuringExecution:
-            - weight: 100
-              podAffinityTerm:
-                labelSelector:
-                  matchLabels:
-                    app: db-tester
-                topologyKey: kubernetes.io/hostname
+          # preferredDuringSchedulingIgnoredDuringExecution:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+              matchLabels:
+                app: db-tester
+              topologyKey: kubernetes.io/hostname
+
+            # weight for each node that satifies conditions (when multiple via podAffinityTerm)
+            #- weight: 100
+            #  podAffinityTerm:+
+            #    labelSelector:
+            #      matchLabels:
+            #        app: db-tester
+            #    topologyKey: kubernetes.io/hostname
+
+        #nodeAffinity:
+        #  requiredDuringSchedulingIgnoredDuringExecution:
+        #    nodeSelectorTerms:
+        #      - matchExpressions:
+        #          - key: kubernetes.io/hostname
+        #            operator: In
+        #            values:
 
       securityContext:
         runAsNonRoot: true
@@ -86,18 +99,17 @@ spec:
       containers:
         - name: web-validator
           image: python:3.11-alpine
+          imagePullPolicy: ifNotPresent # Always (floating versions) # never
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: false # We mount empty volume otherwise python scprit will fail writing on /tmp
+            # Elimina todas las capacidades del Kernel de Linux que un contenedor hereda por defecto(como NET_ADMIN, SYS_ADMIN, CHOWN, DAC_OVERRIDE ...)
             capabilities:
               drop:
                 - ALL
           volumeMounts:
             - name: tmp-storage
               mountPath: /tmp
-
-
-
           command: [ "/bin/sh", "-c" ]
           args:
             - |
@@ -185,14 +197,20 @@ spec:
               path: /healthz
               port: 8080
             initialDelaySeconds: 20  # Espera 5s iniciales para que pip empiece a descargar
-            periodSeconds: 10        # Evalúa cada 5s
-            failureThreshold: 5    # 24 intentos * 5s = 120s (2 min) de tolerancia máxima para el 'pip install'
+            periodSeconds: 10        # Evalúa cada 10s
+            failureThreshold: 5      # 5 intentos * 5s = 120s (2 min) de tolerancia máxima para el 'pip install'
             successThreshold: 1
 
           livenessProbe:
+            # Also exec: command: or tcpSocket: port:
             httpGet:
               path: /healthz
               port: 8080
+            #exec:
+            #  command:
+            #    - echo ok
+            #tcpSocket:  #Conection handshake for instance kafka/rabbitMq port
+            #  port: xxxx
             periodSeconds: 10       # Revisa cada 10s si el proceso Flask sigue vivo
             timeoutSeconds: 2       # Si tarda más de 2s en responder el ping, cuenta como fallo
             failureThreshold: 3     # Si falla 3 veces seguidas, reinicia el Pod
@@ -204,6 +222,12 @@ spec:
             periodSeconds: 15       # Monitorea la salud de la red/DB cada 15s
             timeoutSeconds: 4       # Margen ligeramente superior al connect_timeout de psycopg2 (3s)              failureThreshold: 2     # Remueve el tráfico rápido si la conexión falla continuamente
             successThreshold: 1
+            failureThreshold: 3
+
+          lifecycle:
+            # Añadir un sleep para dar margen a que el Pod salga de los EndpointSlices
+            preStop:
+              exec: { command: [ "sleep", "5" ] }
 
           resources:
             requests:
@@ -233,6 +257,12 @@ spec:
                 secretKeyRef:
                   name: db-k8s-secret
                   key: password
+            #- configMapRef:
+            #    name: database-network-metadata
+            #- secretRef:
+            #    name: db-k8s-secret
+            #- name: environment
+            #    value: "dev"
           #volumeMounts:
             #- name: secrets-store-inline
               #mountPath: "/mnt/secrets-store"
@@ -241,6 +271,9 @@ spec:
       volumes:
         - name: tmp-storage
           emptyDir: { }
+        - name: pvc-data-volume
+          persistentVolumeClaim:
+            claimName: {{ .Values.namespace | quote }}-pvc
         #- name: secrets-store-inline
           #csi:
             #driver: "secrets-store.csi.k8s.io"
@@ -257,10 +290,13 @@ spec:
             #claimName: {{ .Release.Name }}-s3-pvc
 
   strategy:
-    type: RollingUpdate
+    type: RollingUpdate  # Recreate (kill all and create all after) has downtime
     rollingUpdate:
-      maxSurge: 1          # Cuántos Pods extra se pueden crear en el proceso
-      maxUnavailable: 0    # 👈 O 50%, justo aquí
+      # número máximo de Pods que se pueden crear por encima del número de réplicas deseadas
+      maxSurge: 1
+      # número máximo de Pods que pueden estar no disponibles (caídos o destruidos) del total de réplicas deseadas durante la actualización
+      # Tambien en porcentaje
+      maxUnavailable: 0
     #canary:
     #  canaryService: "{{ .Values.service.name }}-canary"
     #  stableService: {{ .Values.service.name | quote }}

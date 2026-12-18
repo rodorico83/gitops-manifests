@@ -1,0 +1,14 @@
+{{- if .Values.s3Storage.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: s3-pvc
+spec:
+  accessModes:
+    - ReadWriteMany # S3 permite lectura/escritura concurrente desde múltiples pods
+  storageClassName: s3-sc
+  resources:
+    requests:
+      storage: 1Gi # El tamaño en S3 es virtual/elástico, pero Kubernetes requiere este campo
+---
+{{- end }}

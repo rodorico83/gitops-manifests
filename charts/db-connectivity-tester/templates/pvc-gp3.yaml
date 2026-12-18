@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Values.namespace | quote }}-pvc
+  namespace: {{ .Values.namespace | quote }}
+  labels:
+    app: db-tester
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+    # 👈 Impide que Argo CD borre este PVC al destruir la App
+    # 👈 Evita que el auto-prune lo destruya when deleted in git and sync
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+
+spec:
+  accessModes:
+    - ReadWriteOnce # (RWO) Apto para discos tipo EBS (gp3). Si usas EFS/NFS cambia a ReadWriteMany
+  resources:
+    requests:
+      storage: {{ .Values.storage.size | default "5Gi" | quote }}
+  {{- if .Values.storage.storageClassName }}
+  storageClassName: {{ .Values.storage.storageClassName | quote }}
+  {{- end }}

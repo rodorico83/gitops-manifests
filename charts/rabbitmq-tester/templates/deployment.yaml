@@ -95,7 +95,8 @@ spec:
                   ch.basic_ack(delivery_tag=method.delivery_tag)
 
               def setup_consumer(ch):
-                  ch.queue_declare(queue="pedidos_tienda", durable=True)
+                  # TTL a nivel de cola
+                  ch.queue_declare(queue="pedidos_tienda", durable=True, arguments={"x-message-ttl": 60000})
                   ch.basic_qos(prefetch_count=1)
                   ch.basic_consume(queue="pedidos_tienda", on_message_callback=callback)
 
@@ -119,7 +120,8 @@ spec:
                           exchange="",
                           routing_key="pedidos_tienda",
                           body=json.dumps(mensaje),
-                          properties=pika.BasicProperties(delivery_mode=2)
+                          # TTL por mensaje individual (expiration)
+                          properties=pika.BasicProperties(delivery_mode=2, expiration="10000")
                       )
                       print(f"[x] Mensaje producido y enviado #{contador}", flush=True)
 

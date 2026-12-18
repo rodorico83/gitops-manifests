@@ -60,3 +60,12 @@ spec:
       ports:
         - protocol: TCP
           port: 443  # S3 opera sobre HTTPS (Puerto 443)
+
+    #- to:
+    #    - podSelector:
+    #        matchLabels:
+    #          role: legacy-backend
+    #  ports:
+    #    - protocol: TCP
+    #      port: 30000
+    #      endPort: 30100

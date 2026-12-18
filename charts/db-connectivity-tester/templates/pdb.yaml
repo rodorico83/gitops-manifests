@@ -1,0 +1,16 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ .Values.namespace | quote }}
+  namespace: {{ .Values.namespace | quote }}
+  labels:
+    app: db-tester
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  maxUnavailable: 25%
+  unhealthyPodEvictionPolicy: AlwaysAllow   # IfHealthyBudget (comportamiento clásico/por defecto): permite desalojar pods no sanos solo si el número de pods disponibles sigue dentro del presupuesto permitido.
+  # minAvailable: 1 # Not possible to combine
+  selector:
+    matchLabels:
+      app: db-tester

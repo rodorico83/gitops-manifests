@@ -4,7 +4,7 @@ metadata:
   name: db-connectivity-tester
   namespace: argocd
 spec:
-  description: "Proyecto de prueba"
+  description: "Proyecto de prueba DB Connectivity Tester"
   # Restringe a qué repositorios Git tiene acceso
   sourceRepos:
     - "https://github.com/rodorico83/gitops-manifests.git"

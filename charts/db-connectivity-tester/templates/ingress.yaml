@@ -4,20 +4,55 @@ metadata:
   name: {{ .Values.namespace | quote }}
   namespace: {{ .Values.namespace | quote }}
   annotations:
-    cert-manager.io/cluster-issuer: {{ .Values.ingress.clusterIssuer | quote }}
+    # Only when terminating TLS on Nginx (working with NLB instead of ALB)
+    #cert-manager.io/cluster-issuer: {{ .Values.ingress.clusterIssuer | quote }}
+
     nginx.ingress.kubernetes.io/rewrite-target: /
+
+    # Máximo 10 peticiones por segundo por IP cliente
+    nginx.ingress.kubernetes.io/limit-rps: "10"
+    # O bien por minuto (por ejemplo, 300 rpm) en lugar de rps, o combinados
+    # nginx.ingress.kubernetes.io/limit-rpm: "300"
+
+    # Máximo 20 conexiones concurrentes abiertas por IP cliente
+    nginx.ingress.kubernetes.io/limit-connections: "20"
+
+    # Allow only certain CIDR
+    # nginx.ingress.kubernetes.io/allow-list: "192.168.1.0/24, 203.0.113.5"
+
+    # Force https between client and nginx
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+
+    # Timeout definition
+    #nginx.ingress.kubernetes.io/proxy-read-timeout: "120"
+    #nginx.ingress.kubernetes.io/proxy-send-timeout: "120"
+
+    nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"
+    nginx.ingress.kubernetes.io/proxy-buffers-number: "4"
+
+    # path is a regexp and rewrite omiting the first param of url (see below corresponding example)
+    #nginx.ingress.kubernetes.io/use-regex: "true"
+    #nginx.ingress.kubernetes.io/rewrite-target: /$2
+
+    nginx.ingress.kubernetes.io/auth-url: "https://auth.aws.rj-engineering.com/oauth2/auth"
+    nginx.ingress.kubernetes.io/auth-signin: "https://auth.aws.rj-engineering.com/oauth2/start?rd=$escaped_request_uri"
+    nginx.ingress.kubernetes.io/auth-response-headers: "X-Auth-Request-User,X-Auth-Request-Email"
 spec:
   ingressClassName: {{ .Values.ingress.className  | quote }}
-  tls:
-    - hosts:
-        - {{ .Values.ingress.host |  quote }}
-      secretName: {{ .Values.ingress.tlsSecretName | quote }}
+  #tls:
+  #  - hosts:
+  #      - {{ .Values.ingress.host |  quote }}
+  #    secretName: {{ .Values.ingress.tlsSecretName | quote }}
   rules:
+    # Rules for this host
     - host: {{ .Values.ingress.host | quote }}
       http:
         paths:
+          # When using regexp and $2 == (.*)
+          #- path: /db-tester(/|$)(.*)
+          #  pathType: ImplementationSpecific
           - path: /
-            pathType: Prefix
+            pathType: Prefix # Exact/ImplementationSpecific
             backend:
               service:
                 name: {{ .Values.service.name | quote }}
