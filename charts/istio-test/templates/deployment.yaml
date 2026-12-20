@@ -12,6 +12,7 @@ spec:
     metadata:
       labels:
         app: frontend-app
+        namespace: {{ .Values.namespace }}
     spec:
       nodeSelector:
         karpenter.sh/nodepool: "low-cost-pool"
@@ -47,10 +48,12 @@ spec:
   selector:
     matchLabels:
       app: backend-app
+      namespace: {{ .Values.namespace }}
   template:
     metadata:
       labels:
         app: backend-app
+        namespace: {{ .Values.namespace }}
     spec:
       nodeSelector:
         karpenter.sh/nodepool: "low-cost-pool"

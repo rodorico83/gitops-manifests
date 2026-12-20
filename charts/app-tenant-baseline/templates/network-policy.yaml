@@ -10,7 +10,7 @@ spec:
   # Aplicar la política a los Pods que tengan la etiqueta de tu aplicación
   podSelector:
     matchLabels:
-      app: {{ .Release.Namespace }}
+      namespace: {{ .Release.Namespace }}
 
   policyTypes:
     - Ingress
