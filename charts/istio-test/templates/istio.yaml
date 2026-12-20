@@ -100,6 +100,17 @@ spec:
 apiVersion: security.istio.io/v1beta1
 kind: PeerAuthentication
 metadata:
+  name: default-strict
+  namespace: {{ .Values.namespace | quote }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "2" # Se despliega en la misma onda que la DestinationRule
+spec:
+  mtls:
+    mode: STRICT
+---
+apiVersion: security.istio.io/v1beta1
+kind: PeerAuthentication
+metadata:
   name: frontend-permissive
   namespace: {{ .Values.namespace | quote }}
   annotations:
@@ -150,10 +161,6 @@ spec:
         - source:
             principals:
               - "cluster.local/ns/{{ .Values.namespace }}/sa/waypoint"
-      to:
-        - operation:
-            methods: ["GET"]
-            #paths: ["/"]
 ---
 # Para impedir que cualquier servicio hable con otro sin permiso explícito
 # Bloquear todo el tráfico no autorizado en el namespace
@@ -174,7 +181,3 @@ spec:
         - source:
             # Solo permite llamadas si provienen de la identidad criptográfica (SPIFFE) de frontend
             principals: ["cluster.local/ns/{{ .Values.namespace }}/sa/servicio-a-frontend"]
-      to:
-        - operation:
-            methods: ["GET"]
-            #paths: ["/"]
