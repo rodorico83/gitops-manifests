@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: istio-test
+  namespace: argocd
+spec:
+  description: "Proyecto de prueba"
+  # Restringe a qué repositorios Git tiene acceso
+  sourceRepos:
+    - "https://github.com/rodorico83/gitops-manifests.git"
+  # Restringe a qué clúster y namespace pueden desplegar
+  destinations:
+    - name: "dev-aws-cluster"
+      namespace: "istio-test"
+    - name: "prod-aws-cluster"
+      namespace: "istio-test"
+  # Bloquea qué recursos de clúster NO pueden crear (ej: no pueden crear ClusterRoles ni StorageClasses)
+  clusterResourceBlacklist:
+    - group: "rbac.authorization.k8s.io"
+      kind: "ClusterRole"
+  roles:
+    - name: developer
+      description: "Permisos de sync solo en dev"
+      policies:
+        - p, proj:istio-test:developer, applications, sync, istio-test/dev-*, allow
+        - p, proj:istio-test:developer, applications, get, istio-test/*, allow
+      groups:
+        - "sso:developers-istio-test"
