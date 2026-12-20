@@ -180,4 +180,25 @@ spec:
     - from:
         - source:
             # Solo permite llamadas si provienen de la identidad criptográfica (SPIFFE) de frontend
-            principals: ["cluster.local/ns/{{ .Values.namespace }}/sa/servicio-a-frontend"]
+            principals: ["cluster.local/ns/{{ .Values.namespace }}/sa/waypoint"]
+---
+# L7 en el waypoint para el backend
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-frontend-to-backend-l7
+  namespace: {{ .Values.namespace | quote }}
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: waypoint
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - "cluster.local/ns/{{ .Values.namespace }}/sa/servicio-a-frontend"
+      to:
+        - operation:
+            methods: ["GET"]
