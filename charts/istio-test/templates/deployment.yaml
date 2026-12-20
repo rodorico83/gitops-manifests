@@ -48,7 +48,6 @@ spec:
   selector:
     matchLabels:
       app: backend-app
-      namespace: {{ .Values.namespace }}
   template:
     metadata:
       labels:
