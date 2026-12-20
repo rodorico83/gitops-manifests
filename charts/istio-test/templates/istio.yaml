@@ -122,15 +122,35 @@ spec:
   mtls:
     mode: PERMISSIVE
 ---
-# Para impedir que cualquier servicio hable con otro sin permiso explícito
-# Bloquear todo el tráfico no autorizado en el namespace
+# 1. L7 en el waypoint: quién puede entrar desde fuera hacia frontend-app
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-ingress-to-frontend-l7
+  namespace: {{ .Values.namespace | quote }}
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: waypoint
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - "cluster.local/ns/ingress-nginx/sa/ingress-nginx"
+      to:
+        - operation:
+            methods: ["GET"]
+---
+# 2. En el pod frontend-app: solo acepta HBONE ya validado por su waypoint
 apiVersion: security.istio.io/v1beta1
 kind: AuthorizationPolicy
 metadata:
   name: frontend-app
   namespace: {{ .Values.namespace | quote }}
   annotations:
-    argocd.argoproj.io/sync-wave: "2" # Se despliega en la misma onda que la DestinationRule
+    argocd.argoproj.io/sync-wave: "2"
 spec:
   selector:
     matchLabels:
@@ -139,8 +159,8 @@ spec:
   rules:
     - from:
         - source:
-            # Solo permite llamadas si provienen de la identidad criptográfica (SPIFFE) de frontend
-            principals: ["cluster.local/ns/ingress-nginx/sa/ingress-nginx"]
+            principals:
+              - "cluster.local/ns/{{ .Values.namespace }}/sa/waypoint"
       to:
         - operation:
             methods: ["GET"]
