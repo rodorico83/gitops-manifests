@@ -22,10 +22,15 @@ spec:
         # Permitir tráfico únicamente si viene desde el controlador de NGINX Ingress
         - namespaceSelector:
             matchLabels:
-              app.kubernetes.io/name: ingress-nginx # 👈 Cambia esta etiqueta según tu Namespace de NGINX
+              kubernetes.io/metadata.name: ingress-nginx
       ports:
         - protocol: TCP
           port: {{ .Values.servicePort }}
+    - from:
+        # Permitir tráfico interno del namespace  cualquier puerto
+        - podSelector: { }
+
+
 
   # 2. 🟢 TRAFICO SALIENTE (Egress): ¿A dónde puede conectarse tu aplicación de Python?
   egress:
