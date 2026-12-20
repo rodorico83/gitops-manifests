@@ -5,7 +5,7 @@ metadata:
   name: "{{ .Release.Namespace }}-security-policy"
   namespace: "{{ .Release.Namespace }}"
   annotations:
-    argocd.argoproj.io/sync-wave: "1" # 👈 Se crea en la primera ola junto con las cuotas
+    argocd.argoproj.io/sync-wave: "-1" # 👈 Se crea en la primera ola junto con las cuotas
 spec:
   # Aplicar la política a los Pods que tengan la etiqueta de tu aplicación
   podSelector:

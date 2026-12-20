@@ -4,7 +4,7 @@ metadata:
   name: "{{ .Release.Name }}-quota"
   namespace: "{{ .Release.Namespace }}"
   annotations:
-    argocd.argoproj.io/sync-wave: "1"
+    argocd.argoproj.io/sync-wave: "-1"
 spec:
   hard:
     requests.cpu: "{{ .Values.governance.quota.requestsCpu  }}"

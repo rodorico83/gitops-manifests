@@ -5,7 +5,7 @@ metadata:
   namespace: "{{ .Release.Namespace }}"
   name: "{{ .Release.Namespace }}-read-role"
   annotations:
-    argocd.argoproj.io/sync-wave: "1"
+    argocd.argoproj.io/sync-wave: "-1"
 rules:
   - apiGroups: ["", "apps", "batch"]
     resources: ["pods", "services", "deployments", "configmaps"]
