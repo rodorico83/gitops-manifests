@@ -3,8 +3,8 @@ kind: ConfigMap
 metadata:
   name: waypoint-resources
   namespace: {{ .Values.namespace | quote }}
-  #annotations:
-  #  argocd.argoproj.io/sync-wave: "2"
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
 data:
   deployment: |
     spec:
@@ -47,7 +47,7 @@ metadata:
   name: proteccion-servicio-b
   namespace: {{ .Values.namespace | quote }}
   annotations:
-    argocd.argoproj.io/sync-wave: "-3" # Se despliega justo después del Gateway y servicios
+    argocd.argoproj.io/sync-wave: "2" # Se despliega justo después del Gateway y servicios
 spec:
   host: servicio-b-backend.istio-test.svc.cluster.local # 👈 El servicio destino al que aplicamos la política
 
@@ -77,7 +77,7 @@ metadata:
   name: resiliencia-servicio-b
   namespace: {{ .Values.namespace | quote }}
   annotations:
-    argocd.argoproj.io/sync-wave: "-3" # Se despliega en la misma onda que la DestinationRule
+    argocd.argoproj.io/sync-wave: "2" # Se despliega en la misma onda que la DestinationRule
 spec:
   hosts:
     - servicio-b-backend.istio-test.svc.cluster.local # 👈 El servicio destino al que intercepta
@@ -102,6 +102,8 @@ kind: PeerAuthentication
 metadata:
   name: default-strict
   namespace: {{ .Values.namespace | quote }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "2" # Se despliega en la misma onda que la DestinationRule
 spec:
   mtls:
     mode: STRICT
@@ -111,6 +113,8 @@ kind: PeerAuthentication
 metadata:
   name: frontend-permissive
   namespace: {{ .Values.namespace | quote }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "2" # Se despliega en la misma onda que la DestinationRule
 spec:
   selector:
     matchLabels:
@@ -125,6 +129,8 @@ kind: AuthorizationPolicy
 metadata:
   name: frontend-app
   namespace: {{ .Values.namespace | quote }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "2" # Se despliega en la misma onda que la DestinationRule
 spec:
   selector:
     matchLabels:
@@ -147,6 +153,8 @@ kind: AuthorizationPolicy
 metadata:
   name: backend-app
   namespace: {{ .Values.namespace | quote }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "2" # Se despliega en la misma onda que la DestinationRule
 spec:
   selector:
     matchLabels:
