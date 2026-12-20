@@ -10,7 +10,7 @@ spec:
   # Aplicar la política a los Pods que tengan la etiqueta de tu aplicación
   podSelector:
     matchLabels:
-      app: db-tester
+      app: {{ .Release.Namespace }}
 
   policyTypes:
     - Ingress
