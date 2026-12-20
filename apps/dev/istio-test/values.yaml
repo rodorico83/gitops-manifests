@@ -3,4 +3,6 @@ replicaCount: 1
 
 namespace: istio-test
 environment: dev
+serviceAccount:
+  name: "istio-test"
 
