@@ -4,6 +4,7 @@ replicaCount: 1
 app-tenant-baseline:
   repoUrl: "https://github.com/rodorico83/gitops-manifests.git"
   repoPath: "charts/istio-test"
+  servicePort: 80
   serviceAccount:
     name: "istio-test"
   # Guardrails values

@@ -25,7 +25,7 @@ spec:
               app.kubernetes.io/name: ingress-nginx # 👈 Cambia esta etiqueta según tu Namespace de NGINX
       ports:
         - protocol: TCP
-          port: 8080
+          port: {{ .Values.servicePort }}
 
   # 2. 🟢 TRAFICO SALIENTE (Egress): ¿A dónde puede conectarse tu aplicación de Python?
   egress:
