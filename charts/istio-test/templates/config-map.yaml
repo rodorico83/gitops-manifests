@@ -4,7 +4,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: frontend-nginx-config
-  namespace: test-mesh
+  namespace: {{ .Values.namespace | quote }}
 data:
   nginx.conf: |
     events {}
@@ -14,7 +14,7 @@ data:
     
             location / {
                 # 🎯 Redirige la petición internamente al DNS del Servicio B
-                proxy_pass http://servicio-b-backend.test-mesh.svc.cluster.local;
+                proxy_pass http://servicio-b-backend.istio-test.svc.cluster.local;
                 proxy_set_header Host $host;
                 proxy_set_header X-Real-IP $remote_addr;
             }

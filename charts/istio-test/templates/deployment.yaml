@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: servicio-a-frontend
-  namespace: test-mesh
+  namespace: {{ .Values.namespace | quote }}
 spec:
   replicas: 1
   selector:
@@ -15,6 +15,7 @@ spec:
     spec:
       nodeSelector:
         karpenter.sh/nodepool: "low-cost-pool"
+      serviceAccountName: {{ .Values.serviceAccount.name | quote }}
       containers:
         - name: frontend-server
           image: nginx:alpine
@@ -40,7 +41,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: servicio-b-backend
-  namespace: test-mesh
+  namespace: {{ .Values.namespace | quote }}
 spec:
   replicas: 1
   selector:
@@ -53,6 +54,7 @@ spec:
     spec:
       nodeSelector:
         karpenter.sh/nodepool: "low-cost-pool"
+      serviceAccountName: {{ .Values.serviceAccount.name | quote }}
       containers:
         - name: backend
           image: ealen/echo-server:latest

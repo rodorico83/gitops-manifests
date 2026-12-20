@@ -2,7 +2,7 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
   name: waypoint
-  namespace: test-mesh
+  namespace: {{ .Values.namespace | quote }}
   annotations:
     argocd.argoproj.io/sync-wave: "-4" # 🎯 Se levanta justo después del namespace
   labels:
@@ -18,11 +18,11 @@ apiVersion: networking.istio.io/v1beta1
 kind: DestinationRule
 metadata:
   name: proteccion-servicio-b
-  namespace: test-mesh
+  namespace: {{ .Values.namespace | quote }}
   annotations:
     argocd.argoproj.io/sync-wave: "-3" # Se despliega justo después del Gateway y servicios
 spec:
-  host: servicio-b-backend.test-mesh.svc.cluster.local # 👈 El servicio destino al que aplicamos la política
+  host: servicio-b-backend.istio-test.svc.cluster.local # 👈 El servicio destino al que aplicamos la política
 
   # 1. Política de balanceo de carga entre las réplicas del Servicio B
   trafficPolicy:
@@ -48,17 +48,17 @@ apiVersion: networking.istio.io/v1beta1
 kind: VirtualService
 metadata:
   name: resiliencia-servicio-b
-  namespace: test-mesh
+  namespace: {{ .Values.namespace | quote }}
   annotations:
     argocd.argoproj.io/sync-wave: "-3" # Se despliega en la misma onda que la DestinationRule
 spec:
   hosts:
-    - servicio-b-backend.test-mesh.svc.cluster.local # 👈 El servicio destino al que intercepta
+    - servicio-b-backend.istio-test.svc.cluster.local # 👈 El servicio destino al que intercepta
 
   http:
     - route:
         - destination:
-            host: servicio-b-backend.test-mesh.svc.cluster.local
+            host: servicio-b-backend.istio-test.svc.cluster.local
 
       # 1. Timeout estricto: Si el backend tarda más de 3 segundos en responder,
       # se corta la petición automáticamente para liberar hilos en el frontend (nginx).

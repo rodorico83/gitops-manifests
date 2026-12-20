@@ -2,7 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: servicio-a-frontend
-  namespace: test-mesh
+  namespace: {{ .Values.namespace | quote }}
 spec:
   ports:
     - name: http-frontend # 👈 Prefijo para que Istio y Kiali midan métricas HTTP
@@ -16,7 +16,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: servicio-b-backend
-  namespace: test-mesh
+  namespace: {{ .Values.namespace | quote }}
 spec:
   ports:
     - name: http-backend # 👈 Prefijo obligatorio
