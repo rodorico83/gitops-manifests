@@ -9,8 +9,8 @@ maintainers: # (optional)
   - name: Rodrigo Jimenez
     email: rodrigojimen@gmail.com
     url: www.rj-engineering.com # (optional)
-#dependencies:
-#  - name: app-tenant-baseline
-#    version: "0.1.0"
-    #repository: "file://../app-tenant-baseline" # O URL de tu repositorio Helm interno
-#    repository: "https://github.com/rodorico83/gitops-manifests.git/charts/app-tenant-baseline"
+dependencies:
+  - name: app-tenant-baseline
+    version: "0.1.0"
+    repository: "file://../app-tenant-baseline" # O URL de tu repositorio Helm interno
+    #repository: "https://github.com/rodorico83/gitops-manifests.git/charts/app-tenant-baseline"
