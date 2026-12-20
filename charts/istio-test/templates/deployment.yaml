@@ -16,7 +16,7 @@ spec:
     spec:
       nodeSelector:
         karpenter.sh/nodepool: "low-cost-pool"
-      serviceAccountName: {{ .Values.serviceAccount.name | quote }}
+      serviceAccountName: servicio-a-frontend
       containers:
         - name: frontend-server
           image: nginx:alpine
@@ -56,7 +56,7 @@ spec:
     spec:
       nodeSelector:
         karpenter.sh/nodepool: "low-cost-pool"
-      serviceAccountName: {{ .Values.serviceAccount.name | quote }}
+      serviceAccountName: servicio-b-backend
       containers:
         - name: backend
           image: ealen/echo-server:latest

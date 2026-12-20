@@ -96,3 +96,68 @@ spec:
         attempts: 3              # Reintentar hasta 3 veces si la llamada falla
         perTryTimeout: 1s        # Tiempo máximo de espera para cada intento individual
         retryOn: "5xx,connect-failure,refused-stream,reset" # Qué errores exactos disparan el reintento
+---
+apiVersion: security.istio.io/v1beta1
+kind: PeerAuthentication
+metadata:
+  name: default-strict
+  namespace: {{ .Values.namespace | quote }}
+spec:
+  mtls:
+    mode: STRICT
+---
+apiVersion: security.istio.io/v1beta1
+kind: PeerAuthentication
+metadata:
+  name: frontend-permissive
+  namespace: {{ .Values.namespace | quote }}
+spec:
+  selector:
+    matchLabels:
+      app: frontend-app
+  mtls:
+    mode: PERMISSIVE
+---
+# Para impedir que cualquier servicio hable con otro sin permiso explícito
+# Bloquear todo el tráfico no autorizado en el namespace
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: frontend-app
+  namespace: {{ .Values.namespace | quote }}
+spec:
+  selector:
+    matchLabels:
+      app: frontend-app
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            # Solo permite llamadas si provienen de la identidad criptográfica (SPIFFE) de frontend
+            principals: ["cluster.local/ns/ingress-nginx/sa/ingress-nginx"]
+      to:
+        - operation:
+            methods: ["GET"]
+            #paths: ["/"]
+---
+# Para impedir que cualquier servicio hable con otro sin permiso explícito
+# Bloquear todo el tráfico no autorizado en el namespace
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: backend-app
+  namespace: {{ .Values.namespace | quote }}
+spec:
+  selector:
+    matchLabels:
+      app: backend-app
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            # Solo permite llamadas si provienen de la identidad criptográfica (SPIFFE) de frontend
+            principals: ["cluster.local/ns/{{ .Values.namespace }}/sa/servicio-a-frontend"]
+      to:
+        - operation:
+            methods: ["GET"]
+            #paths: ["/"]
