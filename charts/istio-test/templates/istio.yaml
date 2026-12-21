@@ -108,26 +108,44 @@ spec:
   mtls:
     mode: STRICT
 ---
-apiVersion: security.istio.io/v1beta1
-kind: PeerAuthentication
-metadata:
-  name: frontend-permissive
-  namespace: {{ .Values.namespace | quote }}
-  annotations:
-    argocd.argoproj.io/sync-wave: "2" # Se despliega en la misma onda que la DestinationRule
-spec:
-  selector:
-    matchLabels:
-      app: frontend-app
-  mtls:
-    mode: PERMISSIVE
----
-# 1. L7 en el waypoint: quién puede entrar desde fuera hacia frontend-app
+#apiVersion: security.istio.io/v1beta1
+#kind: PeerAuthentication
+#metadata:
+#  name: frontend-permissive
+#  namespace: {{ .Values.namespace | quote }}
+#  annotations:
+#    argocd.argoproj.io/sync-wave: "2" # Se despliega en la misma onda que la DestinationRule
+#spec:
+#  selector:
+#    matchLabels:
+#      app: frontend-app
+#  mtls:
+#    mode: PERMISSIVE
+#---
+# 1. L4 (ztunnel) para todo el namespace: solo acepta tráfico mediado por el waypoint
 apiVersion: security.istio.io/v1beta1
 kind: AuthorizationPolicy
 metadata:
-  name: allow-ingress-to-frontend-l7
+  name: allow-waypoint-l4
   namespace: {{ .Values.namespace | quote }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - "cluster.local/ns/{{ .Values.namespace }}/sa/waypoint"
+---
+# 2. L7 en el waypoint: reglas HTTP por origen y método
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: waypoint-l7-allow
+  namespace: {{ .Values.namespace | quote }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
 spec:
   targetRefs:
     - group: gateway.networking.k8s.io
@@ -142,59 +160,6 @@ spec:
       to:
         - operation:
             methods: ["GET"]
----
-# 2. En el pod frontend-app: solo acepta HBONE ya validado por su waypoint
-apiVersion: security.istio.io/v1beta1
-kind: AuthorizationPolicy
-metadata:
-  name: frontend-app
-  namespace: {{ .Values.namespace | quote }}
-  annotations:
-    argocd.argoproj.io/sync-wave: "2"
-spec:
-  selector:
-    matchLabels:
-      app: frontend-app
-  action: ALLOW
-  rules:
-    - from:
-        - source:
-            principals:
-              - "cluster.local/ns/{{ .Values.namespace }}/sa/waypoint"
----
-# Para impedir que cualquier servicio hable con otro sin permiso explícito
-# Bloquear todo el tráfico no autorizado en el namespace
-apiVersion: security.istio.io/v1beta1
-kind: AuthorizationPolicy
-metadata:
-  name: backend-app
-  namespace: {{ .Values.namespace | quote }}
-  annotations:
-    argocd.argoproj.io/sync-wave: "2" # Se despliega en la misma onda que la DestinationRule
-spec:
-  selector:
-    matchLabels:
-      app: backend-app
-  action: ALLOW
-  rules:
-    - from:
-        - source:
-            # Solo permite llamadas si provienen de la identidad criptográfica (SPIFFE) de frontend
-            principals: ["cluster.local/ns/{{ .Values.namespace }}/sa/waypoint"]
----
-# L7 en el waypoint para el backend
-apiVersion: security.istio.io/v1beta1
-kind: AuthorizationPolicy
-metadata:
-  name: allow-frontend-to-backend-l7
-  namespace: {{ .Values.namespace | quote }}
-spec:
-  targetRefs:
-    - group: gateway.networking.k8s.io
-      kind: Gateway
-      name: waypoint
-  action: ALLOW
-  rules:
     - from:
         - source:
             principals:
