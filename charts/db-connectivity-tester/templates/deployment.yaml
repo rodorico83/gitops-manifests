@@ -99,7 +99,7 @@ spec:
 
       containers:
         - name: web-validator
-          image: python:3.11-alpine
+          image: python:3.11-slim
           imagePullPolicy: IfNotPresent # Always (floating versions) # never
           securityContext:
             allowPrivilegeEscalation: false
