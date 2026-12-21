@@ -22,11 +22,11 @@ spec:
           image: nginx:alpine
           resources:
             requests:
-              cpu: "100m"     # HPA looks at this to calculate the 70% or 80% threshold
-              memory: "128Mi"
+              cpu: "50m"     # HPA looks at this to calculate the 70% or 80% threshold
+              memory: "64Mi"
             limits:
-              cpu: "200m"
-              memory: "256Mi"
+              cpu: "100m"
+              memory: "128Mi"
           ports:
             - containerPort: 80
           volumeMounts:
@@ -62,11 +62,11 @@ spec:
           image: ealen/echo-server:latest
           resources:
             requests:
-              cpu: "100m"     # HPA looks at this to calculate the 70% or 80% threshold
-              memory: "128Mi"
+              cpu: "50m"     # HPA looks at this to calculate the 70% or 80% threshold
+              memory: "64Mi"
             limits:
-              cpu: "200m"
-              memory: "256Mi"
+              cpu: "100m"
+              memory: "128Mi"
           ports:
             - containerPort: 80
           env:
